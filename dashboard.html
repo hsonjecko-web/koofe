@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام سند لادارة الكافيهات والمطاعم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+    <nav id="sidebar">
+        <div class="sidebar-header">
+            <img id="logo-preview" class="logo-img" src="">
+            <h2 id="side-name" style="color:var(--gold); font-family:'Amiri';">كافيه النخبة</h2>
+        </div>
+        <div style="flex:1">
+            <div class="nav-item active" onclick="showView('home')"><i class="fas fa-home"></i> الرئيسية</div>
+            <div class="nav-item" onclick="prepareCashier()"><i class="fas fa-cash-register"></i> الكاشير (بيع سريع)</div>
+            <div class="nav-item" onclick="showView('expenses')"><i class="fas fa-wallet"></i> المصاريف</div>
+            <div class="nav-item" onclick="showView('menu')"><i class="fas fa-utensils"></i> المنيو والمجموعات</div>
+            <div class="nav-item" onclick="showView('tables')"><i class="fas fa-couch"></i> إدارة الطاولات</div>
+            <div class="nav-item" onclick="showView('delivery')"><i class="fas fa-truck"></i> الدلفري</div>
+            <div class="nav-item" onclick="showView('reports')"><i class="fas fa-chart-bar"></i> التقارير الحسابية</div>
+            <div class="nav-item" onclick="showView('settings')"><i class="fas fa-cog"></i> الإعدادات</div>
+        </div>
+        <div class="sidebar-footer">
+            <div class="nav-item" style="opacity: 1; border: 1px solid var(--gold);" onclick="toggleMode()">
+                <i class="fas fa-adjust"></i> <span> (ليلي/نهاري)</span>
+            </div>
+            <div class="nav-item" style="opacity: 1;" onclick="toggleColorTheme()">
+                <i class="fas fa-palette"></i> <span>تغيير اللون</span>
+            </div>
+            <div class="nav-item" style="color:var(--empty); opacity: 1;" onclick="handleExit()">
+                <i class="fas fa-sign-out-alt"></i> <span>خروج وحفظ البيانات</span>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="top-bar">
+            <button onclick="toggleSidebar()" style="background:none; border:none; color:var(--gold); cursor:pointer;"><i class="fas fa-bars fa-2x"></i></button>
+            <div id="digital-clock" style="font-weight:bold; color:var(--gold); font-size:1.4rem;">00:00:00</div>
+            <div style="font-size: 0.8rem; opacity: 0.6;">عراق تكنو</div>
+        </div>
+
+        <!-- الرئيسية -->
+        <section id="view-home" class="view-section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <p>مبيعات اليوم</p>
+                    <h3 id="stat-s-day">0</h3><small>د.ع</small>
+                </div>
+                <div class="stat-card">
+                    <p>مصاريف اليوم</p>
+                    <h3 id="stat-e-day">0</h3><small>د.ع</small>
+                </div>
+                <div class="stat-card">
+                    <p>صافي الربح</p>
+                    <h3 id="stat-net-profit">0</h3><small>د.ع</small>
+                </div>
+                <div class="stat-card">
+                    <p>عدد الطلبات اليوم</p>
+                    <h3 id="stat-o-day">0</h3>
+                </div>
+                <div class="stat-card">
+                    <p>طلبات الدلفري</p>
+                    <h3 id="stat-delivery-amount">0</h3><small>د.ع</small>
+                    <p style="font-size: 0.9rem; margin-top: 5px;">عدد: <span id="stat-delivery-count">0</span></p>
+                </div>
+            </div>
+            <h2 style="margin-bottom:15px; border-right:5px solid var(--gold); padding-right:12px;">إدارة الطاولات</h2>
+            <div class="tables-grid" id="tables-list"></div>
+        </section>
+
+        <!-- الكاشير -->
+        <section id="view-pos" class="view-section">
+            <div class="pos-grid">
+                <div>
+                    <div id="pos-tabs" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(140px, 10fr)); gap:10px; margin-bottom:15px;"></div>
+                    <div id="pos-items-grid" class="items-area"></div>
+                </div>
+                <div class="cart-panel">
+                    <h3 id="pos-title">بيع مباشر</h3>
+                    <div class="cart-list" id="cart-items"></div>
+                    
+                    <div id="table-select-wrap" style="margin-bottom:10px;">
+                        <label style="font-size:0.8rem; color:var(--gold)">إضافة لطاولة (اختياري):</label>
+                        <select id="pos-table-sel" onchange="assignTable(this.value)">
+                            <option value="">-- بيع مباشر --</option>
+                        </select>
+                    </div>
+
+                    <div style="font-size:1.5rem; margin-bottom:15px; display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:12px;">
+                        <span>الإجمالي:</span> <span id="cart-total" style="color:var(--gold)">0</span>
+                    </div>
+                    
+                    <button id="btn-save-order" class="btn-gold" onclick="saveOrder()">حفظ الطلب</button>
+                    <button class="btn-white" onclick="checkout(true)">حاسب وغادر (طباعة الفاتورة)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- التقارير -->
+        <section id="view-reports" class="view-section">
+            <div style="background:var(--card-bg); padding:20px; border-radius:20px; border:1px solid var(--border); display:flex; gap:10px; flex-wrap:wrap;">
+                <select id="rep-type" onchange="renderReports()" style="width:180px;"><option value="all">الكل</option><option value="sales">المبيعات</option><option value="delivery">الدلفري</option><option value="exp">المصاريف</option><option value="resets">التصفير</option></select>
+                <input type="date" id="rep-from" onchange="renderReports()" style="width:160px;">
+                <input type="date" id="rep-to" onchange="renderReports()" style="width:160px;">
+                <input type="text" id="rep-employee" oninput="renderReports()" placeholder="فلترة باسم الموظف" style="width:160px;">
+                <button class="btn-gold" style="width:130px; margin:0;" onclick="renderReports()">تحديث</button>
+                <button class="btn-gold" style="width:130px; margin:0; background:#2ecc71;" onclick="exportToExcel()"><i class="fas fa-file-excel"></i> تصدير Excel</button>
+                <button class="btn-gold" style="width:130px; margin:0; background:#fff;" onclick="printReport()"><i class="fas fa-print"></i> طباعة التقرير</button>
+                <button class="btn-gold" style="width:130px; margin:0; background:#f39c12;" onclick="printSelected()"><i class="fas fa-print"></i> طباعة المحدد</button>
+                <button class="btn-gold" style="width:130px; margin:0; background:#9b59b6;" onclick="archiveReport()"><i class="fas fa-archive"></i> أرشفة التقرير</button>
+                <button class="btn-gold" style="width:130px; margin:0; background:#3498db;" onclick="refreshArchives()"><i class="fas fa-refresh"></i> تحديث الأرشيفات</button>
+                <button class="btn-gold" style="width:130px; margin:0;" onclick="showAllArchivesModal()"><i class="fas fa-archive"></i> جميع الأرشيفات</button>
+            </div>
+
+            <table class="report-table" id="report-main-table">
+                <thead><tr><th><input type="checkbox" id="select-all-checkbox" onclick="toggleSelectAll()"></th><th>التاريخ</th><th>الوقت</th><th>النوع</th><th>التفاصيل</th><th>المبلغ</th><th>الموظف</th></tr></thead>
+                <tbody id="report-body"></tbody>
+            </table>
+        </section>
+
+        <!-- المصاريف -->
+        <section id="view-expenses" class="view-section">
+            <div style="max-width:500px; background:var(--card-bg); padding:25px; border-radius:25px; border:1px solid var(--border);">
+                <h3 id="exp-form-title">تسجيل مصروف جديد</h3>
+               <input type="text" id="exp-name" placeholder="بيان المصروف" required>
+<input type="text" id="exp-amount" placeholder="المبلغ د.ع" required oninput="formatInputNumber(this)">
+                <input type="date" id="exp-date">
+                <button class="btn-gold" id="btn-save-exp" onclick="saveExpense()">حفظ المصروف</button>
+                <button class="btn-white" id="btn-cancel-exp-edit" style="display:none; margin-top:5px; background:#e74c3c; color:#fff;" onclick="cancelExpenseEdit()">إلغاء التعديل</button>
+            </div>
+            <div style="margin-top:25px;">
+                <table class="report-table">
+                    <thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الإجراءات</th></tr></thead>
+                    <tbody id="expenses-log"></tbody>
+                </table>
+            </div>
+        </section>
+             <!-- المنيو -->
+<section id="view-menu" class="view-section">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:25px;">
+        <!-- إدارة المجموعات (تبقى كما هي) -->
+        <div style="background:var(--card-bg); padding:20px; border-radius:20px; border:1px solid var(--border);">
+            <h3>إدارة المجموعات</h3>
+            <div style="display:flex; gap:10px;"><input type="text" id="new-group" placeholder="اسم المجموعة" required><button class="btn-gold" id="btn-save-group" style="width:80px;" onclick="saveGroup()">إضافة</button><button class="btn-white" id="btn-cancel-group-edit" style="display:none; background:#e74c3c; color:#fff;" onclick="cancelGroupEdit()">إلغاء التعديل</button></div>
+            <div id="admin-groups-list" style="margin-top:20px;"></div>
+        </div>
+
+        <!-- إدارة المنتجات (التعديل هنا) -->
+        <div style="background:var(--card-bg); padding:20px; border-radius:20px; border:1px solid var(--border);">
+            <h3 id="prod-form-title">إضافة منتج جديد</h3>
+            <select id="prod-group-sel"></select>
+            <input type="text" id="new-prod-name" placeholder="اسم المنتج" required>
+            <input type="text" id="new-prod-price" placeholder="السعر د.ع" required oninput="formatInputNumber(this)">
+            
+            <button class="btn-gold" id="btn-save-prod" onclick="saveProduct()">حفظ المنتج</button>
+            <button class="btn-white" id="btn-cancel-edit" style="display:none; margin-top:5px; background:#e74c3c; color:#fff;" onclick="cancelProductEdit()">إلغاء التعديل</button>
+
+            <!-- القائمة التي ستظهر فيها المنتجات -->
+            <div id="admin-products-list" style="margin-top:25px; max-height:400px; overflow-y:auto; border-top:1px solid var(--border); padding-top:15px;">
+                <!-- ستظهر المنتجات هنا -->
+            </div>
+        </div>
+    </div>
+</section>
+        <!-- الدلفري -->
+        <section id="view-delivery" class="view-section">
+            <div class="pos-grid">
+                <div>
+                    <div id="delivery-tabs" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(140px, 10fr)); gap:10px; margin-bottom:15px;"></div>
+                    <div id="delivery-items-grid" class="items-area"></div>
+                </div>
+                <div class="cart-panel">
+                    <h3>الطلب الحالي</h3>
+                    <div class="cart-list" id="delivery-cart"></div>
+                    <div style="font-size:1.5rem; margin-bottom:15px; display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:12px;">
+                        <span>الإجمالي:</span> <span id="delivery-total" style="color:var(--gold)">0</span>
+                    </div>
+                    <button class="btn-gold" onclick="saveDeliveryOrder()">حفظ الطلب</button>
+            <button class="btn-white" onclick="printDeliveryInvoice()">حفظ وطباعة الفاتورة</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- إدارة الطاولات -->
+        <section id="view-tables" class="view-section">
+            <div style="max-width:500px; background:var(--card-bg); padding:25px; border-radius:25px; border:1px solid var(--border);">
+                <h3>إضافة طاولة</h3>
+                <input type="number" id="t-num" placeholder="رقم الطاولة">
+                <input type="text" id="t-name" placeholder="اسم الطاولة">
+                <input type="text" id="t-loc" placeholder="المكان">
+                <button class="btn-gold" onclick="saveTable()">حفظ الطاولة</button>
+                <div id="tables-management-list" style="margin-top:20px; max-height:200px; overflow-y:auto;"></div>
+            </div>
+        </section>
+
+        <!-- الإعدادات -->
+        <section id="view-settings" class="view-section">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:25px;">
+                <div style="background:var(--card-bg); padding:20px; border-radius:20px; border:1px solid var(--border);">
+                    <h3>بيانات الكافية</h3>
+                    <input type="text" id="set-cafe" placeholder="اسم الكافية / المطعم">
+                    <input type="text" id="set-phone" placeholder="رقم الهاتف">
+                    <label style="color:var(--gold); font-size:0.8rem;">شعار الكافيه (رفع ملف محلي):</label>
+                    <input type="file" accept="image/*" onchange="uploadLogo(event)">
+                    <button class="btn-gold" style="margin-top:15px;" onclick="applySettings()">تطبيق الإعدادات</button>
+                </div>
+            </div>
+            <button class="btn-gold" style="background:#e74c3c; color:#fff; width:200px; margin-top:50px;" onclick="resetAll()">تصفير شامل للبيانات</button>
+        </section>
+    </main>
+
+    <!-- حاوية الطباعة -->
+    <div id="print-container"></div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
